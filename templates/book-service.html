@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Book Service - HelpConnect</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'primary': '#DC2626',
+                        'accent-pink': '#EC4899',
+                        'secondary-gray': '#4B5563',
+                        'bg-light': '#F9FAFB',
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-bg-light font-sans text-gray-800">
+    <!-- Navbar -->
+    <nav class="sticky top-0 z-50 bg-white shadow-md">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <div class="flex items-center">
+                    <a href="/" class="flex items-center">
+                        <svg class="h-6 w-6 text-primary" fill="currentColor" viewBox="0 0 24 24">
+                            <path d="M12 2C6.477 2 2 6.477 2 12s4.477 10 10 10 10-4.477 10-10S17.523 2 12 2zm0 18c-4.411 0-8-3.589-8-8s3.589-8 8-8 8 3.589 8 8-3.589 8-8 8zm-1-13h2v6h-2zM11 15h2v2h-2z"/>
+                        </svg>
+                        <span class="ml-2 text-xl font-bold text-gray-900">HelpConnect</span>
+                    </a>
+                </div>
+                <div class="flex space-x-4" id="nav-links">
+                    <!-- Navigation links will be populated by JavaScript -->
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <main class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <div class="bg-white rounded-xl shadow-lg p-8">
+            <h1 class="text-3xl font-bold text-gray-900 mb-2">Book Service</h1>
+            <p class="text-secondary-gray mb-8">Schedule a service with your chosen helper</p>
+            
+            <div id="helper-info" class="mb-8 p-6 bg-bg-light rounded-lg">
+                <div class="text-center py-4 text-primary animate-pulse">Loading helper information...</div>
+            </div>
+
+            <form id="booking-form" class="space-y-6">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div>
+                        <label for="service-date" class="block text-sm font-medium text-gray-700 mb-2">Service Date *</label>
+                        <input type="date" id="service-date" required 
+                            class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-primary focus:border-primary transition-colors"
+                            min="${new Date().toISOString().split('T')[0]}">
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-4">
+                        <div>
+                            <label for="start-time" class="block text-sm font-medium text-gray-700 mb-2">Start Time *</label>
+                            <select id="start-time" required 
+                                class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-primary focus:border-primary transition-colors">
+                                <!-- Options populated by JS -->
+                            </select>
+                        </div>
+                        <div>
+                            <label for="end-time" class="block text-sm font-medium text-gray-700 mb-2">End Time *</label>
+                            <select id="end-time" required 
+                                class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-primary focus:border-primary transition-colors">
+                                <!-- Options populated by JS -->
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <div>
+                    <label for="service-details" class="block text-sm font-medium text-gray-700 mb-2">Service Details *</label>
+                    <textarea id="service-details" required 
+                        class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-primary focus:border-primary transition-colors"
+                        placeholder="Describe the service you need (e.g., 'House cleaning for 3BHK apartment', 'Cooking for 4 people lunch and dinner')"
+                        rows="4"></textarea>
+                </div>
+
+                <div>
+                    <label for="service-address" class="block text-sm font-medium text-gray-700 mb-2">Service Address *</label>
+                    <textarea id="service-address" required 
+                        class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-primary focus:border-primary transition-colors"
+                        placeholder="Enter your complete address where the service will be provided"
+                        rows="3"></textarea>
+                </div>
+
+                <div>
+                    <label for="special-instructions" class="block text-sm font-medium text-gray-700 mb-2">Special Instructions</label>
+                    <textarea id="special-instructions" 
+                        class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-primary focus:border-primary transition-colors"
+                        placeholder="Any special requirements or instructions (e.g., 'Bring cleaning supplies', 'Vegetarian meals only', 'Parking available in basement')"
+                        rows="3"></textarea>
+                </div>
+
+                <div class="bg-blue-50 p-4 rounded-lg">
+                    <h3 class="font-semibold text-blue-900 mb-2">Service Summary (No Payment Required at Booking)</h3>
+                    <div class="flex justify-between items-center">
+                        <div>
+                            <p class="text-sm text-blue-700" id="duration-display">Duration: 0 hours</p>
+                            <p class="text-sm text-blue-700" id="rate-display">Hourly Rate: ₹0/hour</p>
+                        </div>
+                        <div class="text-right">
+                            <p class="text-lg font-bold text-blue-900" id="total-display">Total Estimate: ₹0</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="flex space-x-4 pt-6">
+                    <button type="button" onclick="window.history.back()" 
+                        class="flex-1 border border-gray-300 text-gray-700 hover:bg-gray-100 transition-colors py-3 px-4 rounded-lg font-semibold">
+                        Cancel
+                    </button>
+                    <button type="submit" 
+                        class="flex-1 bg-primary text-white hover:bg-red-700 transition-colors py-3 px-4 rounded-lg font-semibold shadow-md">
+                        Confirm Booking
+                    </button>
+                </div>
+            </form>
+
+            <div id="message" class="mt-4 text-center text-sm font-medium hidden"></div>
+        </div>
+    </main>
+
+    <script>
+        const API_BASE_URL = 'http://127.0.0.1:5000/api';
+        let currentUser = null;
+        let currentHelper = null;
+        let hourlyRate = 0;
+
+        // Generate time options from 6 AM (06:00) to 10 PM (22:00) in 30-minute intervals
+        function generateTimeOptions() {
+            let options = '';
+            // Start at 6 and go up to 22 (10 PM)
+            for (let hour = 6; hour <= 22; hour++) { 
+                for (let minute = 0; minute < 60; minute += 30) {
+                    // Stop after 22:00
+                    if (hour === 22 && minute > 0) break; 
+                    
+                    const timeString = `${hour.toString().padStart(2, '0')}:${minute.toString().padStart(2, '0')}`;
+                    options += `<option value="${timeString}">${formatTime(timeString)}</option>`;
+                }
+            }
+            return options;
+        }
+
+        // Format military time (HH:MM) to 12-hour AM/PM format
+        function formatTime(timeString) {
+            const [hours, minutes] = timeString.split(':');
+            const hour = parseInt(hours);
+            const ampm = hour >= 12 ? 'PM' : 'AM';
+            const displayHour = hour % 12 || 12;
+            return `${displayHour}:${minutes} ${ampm}`;
+        }
+
+        function calculateTotal() {
+            const startTime = document.getElementById('start-time').value;
+            const endTime = document.getElementById('end-time').value;
+            
+            // Set defaults if inputs are empty
+            document.getElementById('duration-display').textContent = `Duration: 0 hours`;
+            document.getElementById('rate-display').textContent = `Hourly Rate: ₹${hourlyRate}/hour`;
+            document.getElementById('total-display').textContent = `Total Estimate: ₹0`;
+
+            if (startTime && endTime) {
+                const start = new Date(`2000-01-01T${startTime}`);
+                const end = new Date(`2000-01-01T${endTime}`);
+                
+                let durationMs = end - start;
+                
+                if (durationMs <= 0) {
+                    showMessage('End time must be after start time.', 'error');
+                    return;
+                }
+                
+                const duration = durationMs / (1000 * 60 * 60); // Convert to hours
+                const total = duration * hourlyRate;
+                
+                document.getElementById('duration-display').textContent = `Duration: ${duration.toFixed(1)} hours`;
+                document.getElementById('rate-display').textContent = `Hourly Rate: ₹${hourlyRate}/hour`;
+                document.getElementById('total-display').textContent = `Total Estimate: ₹${total.toFixed(2)}`;
+                document.getElementById('message').classList.add('hidden'); // Clear error message if successful
+            }
+        }
+
+        // Initialize page
+        document.addEventListener('DOMContentLoaded', function() {
+            // Populate time options on load
+            const timeOptions = generateTimeOptions();
+            document.getElementById('start-time').innerHTML = '<option value="">Select start time</option>' + timeOptions;
+            document.getElementById('end-time').innerHTML = '<option value="">Select end time</option>' + timeOptions;
+
+            const userData = localStorage.getItem('currentUser');
+            if (userData) {
+                currentUser = JSON.parse(userData);
+                if (currentUser.role !== 'client') {
+                    window.location.href = '/helper-dashboard';
+                    return;
+                }
+                updateNavigation();
+            } else {
+                window.location.href = '/login';
+                return;
+            }
+            
+            const helperId = window.location.pathname.split('/').pop();
+            loadHelperInfo(helperId);
+            
+            // Add event listeners for time calculation
+            document.getElementById('service-date').min = new Date().toISOString().split('T')[0];
+            document.getElementById('start-time').addEventListener('change', calculateTotal);
+            document.getElementById('end-time').addEventListener('change', calculateTotal);
+        });
+
+        function updateNavigation() {
+            const navLinks = document.getElementById('nav-links');
+            if (currentUser) {
+                navLinks.innerHTML = `
+                    <span class="text-secondary-gray py-2 px-3 text-sm font-medium">Welcome, ${currentUser.full_name}</span>
+                    <a href="/client-dashboard" 
+                       class="text-secondary-gray hover:text-primary transition-colors py-2 px-3 rounded-md text-sm font-medium">
+                        Dashboard
+                    </a>
+                    <a href="/search" 
+                       class="text-secondary-gray hover:text-primary transition-colors py-2 px-3 rounded-md text-sm font-medium">
+                        Find Helpers
+                    </a>
+                    <button onclick="handleLogout()" 
+                        class="text-secondary-gray hover:text-primary transition-colors py-2 px-3 rounded-md text-sm font-medium">
+                        Logout
+                    </button>
+                `;
+            }
+        }
+
+        function handleLogout() {
+            localStorage.removeItem('currentUser');
+            window.location.href = '/';
+        }
+
+        async function loadHelperInfo(helperId) {
+            const helperInfo = document.getElementById('helper-info');
+            
+            try {
+                const response = await fetch(`${API_BASE_URL}/profile/${helperId}`);
+                const helper = await response.json();
+                
+                if (response.ok) {
+                    currentHelper = helper;
+                    hourlyRate = helper.hourly_rate || 200;
+                    
+                    helperInfo.innerHTML = `
+                        <div class="flex items-center">
+                            <div class="w-16 h-16 rounded-full bg-primary flex items-center justify-center text-white font-bold text-xl mr-4">
+                                ${helper.full_name.split(' ').map(n => n[0]).join('')}
+                            </div>
+                            <div>
+                                <h3 class="text-xl font-bold text-gray-900">${helper.full_name}</h3>
+                                <p class="text-secondary-gray">${helper.skills || 'General Helper'}</p>
+                                <p class="text-primary font-semibold">₹${hourlyRate}/hour</p>
+                            </div>
+                        </div>
+                    `;
+                    calculateTotal(); // Recalculate summary after loading rate
+                } else {
+                    helperInfo.innerHTML = `
+                        <div class="text-red-500 text-center">
+                            Failed to load helper information: ${helper.error}
+                        </div>
+                    `;
+                }
+            } catch (error) {
+                helperInfo.innerHTML = `
+                    <div class="text-red-500 text-center">
+                        Network error. Please check if the server is running.
+                    </div>
+                `;
+            }
+        }
+
+        document.getElementById('booking-form').addEventListener('submit', async function(event) {
+            event.preventDefault();
+            
+            if (!currentUser || !currentHelper) {
+                showMessage('Please make sure you are logged in and helper information is loaded.', 'error');
+                return;
+            }
+
+            const formData = {
+                client_id: currentUser.user_id,
+                helper_id: currentHelper.id,
+                scheduled_date: document.getElementById('service-date').value,
+                scheduled_start: document.getElementById('start-time').value,
+                scheduled_end: document.getElementById('end-time').value,
+                details: document.getElementById('service-details').value,
+                address: document.getElementById('service-address').value,
+                special_instructions: document.getElementById('special-instructions').value,
+                agreed_hourly_rate: hourlyRate
+            };
+
+            // Re-validate time immediately before submission
+            if (formData.scheduled_start >= formData.scheduled_end) {
+                showMessage('End time must be strictly after start time.', 'error');
+                return;
+            }
+
+            const messageDiv = document.getElementById('message');
+            const submitButton = event.target.querySelector('button[type="submit"]');
+            submitButton.disabled = true;
+            submitButton.textContent = 'Booking...';
+
+            try {
+                const response = await fetch(`${API_BASE_URL}/jobs`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(formData)
+                });
+
+                const result = await response.json();
+
+                if (response.ok) {
+                    showMessage('Booking request submitted successfully! The helper will respond shortly.', 'success');
+                    setTimeout(() => {
+                        window.location.href = '/client-dashboard';
+                    }, 2000);
+                } else {
+                    showMessage(result.error || 'Booking failed. Please try again.', 'error');
+                }
+            } catch (error) {
+                showMessage('Network error. Please check if the server is running.', 'error');
+            } finally {
+                submitButton.disabled = false;
+                submitButton.textContent = 'Confirm Booking';
+            }
+        });
+
+        function showMessage(message, type) {
+            const messageDiv = document.getElementById('message');
+            messageDiv.textContent = message;
+            messageDiv.className = `mt-4 text-center text-sm font-medium ${
+                type === 'success' ? 'text-green-600' : 'text-red-600'
+            }`;
+            messageDiv.classList.remove('hidden');
+            
+            if (type === 'success') {
+                setTimeout(() => {
+                    messageDiv.classList.add('hidden');
+                }, 5000);
+            }
+        }
+    </script>
+</body>
+</html>

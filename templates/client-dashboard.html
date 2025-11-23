@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Client Dashboard - HelpConnect</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'primary': '#DC2626',
+                        'secondary-gray': '#4B5563',
+                        'bg-light': '#F9FAFB',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        .status-requested { background-color: #F97316; color: white; }
+        .status-accepted { background-color: #10B981; color: white; }
+        .status-completed { background-color: #0F172A; color: white; }
+        .status-rejected, .status-cancelled { background-color: #EF4444; color: white; }
+    </style>
+</head>
+<body class="bg-bg-light font-sans text-gray-800">
+    <!-- Navbar -->
+    <nav class="sticky top-0 z-50 bg-white shadow-md">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <div class="flex items-center">
+                    <a href="/" class="flex items-center">
+                        <svg class="h-6 w-6 text-primary" fill="currentColor" viewBox="0 0 24 24">
+                            <path d="M12 2C6.477 2 2 6.477 2 12s4.477 10 10 10 10-4.477 10-10S17.523 2 12 2zm0 18c-4.411 0-8-3.589-8-8s3.589-8 8-8 8 3.589 8 8-3.589 8-8 8zm-1-13h2v6h-2zM11 15h2v2h-2z"/>
+                        </svg>
+                        <span class="ml-2 text-xl font-bold text-gray-900">HelpConnect</span>
+                    </a>
+                </div>
+                <div class="flex space-x-4">
+                    <a href="/search" class="text-secondary-gray hover:text-primary transition-colors py-2 px-3 rounded-md text-sm font-medium">
+                        Find Helpers
+                    </a>
+                    <span class="text-secondary-gray py-2 px-3 text-sm font-medium">
+                        Welcome, <span id="client-name"></span>
+                    </span>
+                    <button onclick="handleLogout()" 
+                        class="text-secondary-gray hover:text-primary transition-colors py-2 px-3 rounded-md text-sm font-medium">
+                        Logout
+                    </button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <div class="flex justify-between items-center mb-8">
+            <div>
+                <h1 class="text-3xl font-bold text-gray-900 mb-2">My Service Requests</h1>
+                <p class="text-secondary-gray">Track your service requests and their status</p>
+            </div>
+            <a href="/search" class="bg-primary text-white hover:bg-red-700 transition-colors py-3 px-6 rounded-lg font-semibold shadow-md">
+                Book New Service
+            </a>
+        </div>
+        
+        <div class="space-y-6" id="jobs-list-container">
+            <div class="text-center py-10 text-primary animate-pulse">Loading your service requests...</div>
+        </div>
+        
+        <div id="no-jobs-message" class="hidden text-center py-12">
+            <div class="bg-white p-8 rounded-xl shadow-lg">
+                <svg class="h-16 w-16 text-gray-400 mx-auto mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/>
+                </svg>
+                <h3 class="text-xl font-semibold text-gray-900 mb-2">No Service Requests Yet</h3>
+                <p class="text-secondary-gray mb-4">You haven't made any service requests yet.</p>
+                <a href="/search" class="bg-primary text-white hover:bg-red-700 transition-colors py-2 px-6 rounded-lg font-semibold inline-block">
+                    Find Helpers
+                </a>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        const API_BASE_URL = 'http://127.0.0.1:5000/api';
+        let currentUser = null;
+
+        // Initialize page
+        document.addEventListener('DOMContentLoaded', function() {
+            // FIX: Disable back button functionality after login/redirect
+            window.history.forward();
+
+            const userData = localStorage.getItem('currentUser');
+            if (userData) {
+                currentUser = JSON.parse(userData);
+                if (currentUser.role !== 'client') {
+                    window.location.href = '/helper-dashboard';
+                    return;
+                }
+                document.getElementById('client-name').textContent = currentUser.full_name;
+                loadClientJobs();
+                
+                // Refresh every 30 seconds for real-time updates
+                setInterval(loadClientJobs, 30000);
+            } else {
+                window.location.href = '/login';
+            }
+        });
+
+        function handleLogout() {
+            localStorage.removeItem('currentUser');
+            // FIX: Redirect and immediately replace the history state
+            window.location.replace('/');
+        }
+
+        async function loadClientJobs() {
+            const jobsContainer = document.getElementById('jobs-list-container');
+            const noJobsMessage = document.getElementById('no-jobs-message');
+
+            try {
+                const response = await fetch(`${API_BASE_URL}/jobs/client/${currentUser.user_id}`);
+                const jobs = await response.json();
+                
+                jobsContainer.innerHTML = '';
+
+                if (jobs.length === 0) {
+                    noJobsMessage.classList.remove('hidden');
+                    return;
+                }
+
+                noJobsMessage.classList.add('hidden');
+
+                jobs.forEach(job => {
+                    const statusClass = `status-${job.status.toLowerCase().replace(' ', '-')}`;
+                    const statusText = getStatusText(job.status);
+                    
+                    const jobCard = `
+                        <div class="bg-white p-6 rounded-xl shadow-lg border-l-4 ${statusClass}">
+                            <div class="flex flex-col md:flex-row justify-between items-start md:items-center mb-4">
+                                <div class="flex items-center space-x-3 mb-2 md:mb-0">
+                                    <span class="px-3 py-1 text-xs font-bold uppercase rounded-full ${statusClass}">
+                                        ${statusText}
+                                    </span>
+                                    <h3 class="text-lg font-bold text-gray-900">Service with ${job.helper_name}</h3>
+                                </div>
+                                <div class="text-sm text-secondary-gray">
+                                    ₹${job.total_amount?.toFixed(2) || '0'} • ${job.agreed_hourly_rate?.toFixed(2) || '0'}/hour
+                                </div>
+                            </div>
+                            
+                            <p class="text-secondary-gray mb-4">${job.details}</p>
+                            
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm mb-4">
+                                <div>
+                                    <span class="font-medium text-gray-700">Date:</span>
+                                    <span class="ml-2 text-primary">${formatDate(job.scheduled_date)}</span>
+                                </div>
+                                <div>
+                                    <span class="font-medium text-gray-700">Time:</span>
+                                    <span class="ml-2">${job.scheduled_start} - ${job.scheduled_end}</span>
+                                </div>
+                                <div>
+                                    <span class="font-medium text-gray-700">Helper Contact:</span>
+                                    <span class="ml-2">${job.helper_email || 'N/A'}</span>
+                                </div>
+                                <div>
+                                    <span class="font-medium text-gray-700">Phone:</span>
+                                    <span class="ml-2">${job.phone || 'N/A'}</span>
+                                </div>
+                            </div>
+                            
+                            ${job.address ? `
+                                <div class="mb-4">
+                                    <span class="font-medium text-gray-700">Address:</span>
+                                    <p class="text-secondary-gray text-sm mt-1">${job.address}</p>
+                                </div>
+                            ` : ''}
+                            
+                            ${job.special_instructions ? `
+                                <div class="mb-4">
+                                    <span class="font-medium text-gray-700">Special Instructions:</span>
+                                    <p class="text-secondary-gray text-sm mt-1">${job.special_instructions}</p>
+                                </div>
+                            ` : ''}
+                            
+                            <div class="mt-4 pt-4 border-t border-gray-100">
+                                ${job.status === 'requested' ? `
+                                    <button onclick="updateClientJobStatus('${job.id}', 'cancelled')" 
+                                        class="border border-red-600 text-red-600 hover:bg-red-50 py-2 px-4 rounded-lg font-semibold transition-colors text-sm">
+                                        Cancel Request
+                                    </button>
+                                ` : ''}
+                                ${job.status === 'accepted' ? `
+                                    <button onclick="updateClientJobStatus('${job.id}', 'done_by_client')" 
+                                        class="bg-blue-600 text-white hover:bg-blue-700 py-2 px-4 rounded-lg font-semibold transition-colors text-sm">
+                                        Mark as Done
+                                    </button>
+                                ` : ''}
+                                ${job.status === 'done_by_client' ? `
+                                    <span class="text-blue-600 font-bold text-sm flex items-center">
+                                        Pending Helper Confirmation/Payment
+                                    </span>
+                                ` : ''}
+                                ${job.status === 'completed' ? `
+                                    <span class="text-gray-900 font-bold text-sm flex items-center">
+                                        Service Completed
+                                    </span>
+                                ` : ''}
+                            </div>
+
+                        </div>
+                    `;
+                    jobsContainer.insertAdjacentHTML('beforeend', jobCard);
+                });
+
+            } catch (error) {
+                jobsContainer.innerHTML = `
+                    <div class="text-center py-10 text-red-500">
+                        Failed to load service requests. Please check if the server is running.
+                    </div>
+                `;
+            }
+        }
+
+        function getStatusText(status) {
+            const statusMap = {
+                'requested': 'Pending',
+                'accepted': 'Accepted/Scheduled',
+                'done_by_client': 'Client Done', 
+                'completed': 'Completed',
+                'cancelled': 'Cancelled',
+                'rejected': 'Rejected'
+            };
+            return statusMap[status] || status;
+        }
+
+        function formatDate(dateString) {
+            const options = { year: 'numeric', month: 'long', day: 'numeric' };
+            return new Date(dateString).toLocaleDateString(undefined, options);
+        }
+
+        async function updateClientJobStatus(jobId, newStatus) {
+            let confirmMessage = '';
+            if (newStatus === 'cancelled') {
+                confirmMessage = 'Are you sure you want to cancel this service request?';
+            } else if (newStatus === 'done_by_client') {
+                confirmMessage = 'Are you sure you want to mark this task as done? This confirms the helper has completed the service.';
+            } else {
+                 return;
+            }
+
+            // NOTE: Use window.confirm() instead of the blocked confirm()
+            if (!window.confirm(confirmMessage)) {
+                return;
+            }
+
+            try {
+                const response = await fetch(`${API_BASE_URL}/jobs/${jobId}/status`, {
+                    method: 'PUT',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ status: newStatus })
+                });
+
+                if (response.ok) {
+                    // NOTE: Use window.alert() instead of the blocked alert()
+                    window.alert(`Service request status updated to ${newStatus} successfully.`);
+                    loadClientJobs(); // Reload the jobs list
+                } else {
+                    window.alert('Failed to update service request status.');
+                }
+            } catch (error) {
+                window.alert('Network error. Please try again.');
+            }
+        }
+    </script>
+</body>
+</html>

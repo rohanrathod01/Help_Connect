@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HelpConnect - Empowering Women, Building Connections</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'primary': '#DC2626',
+                        'accent-pink': '#EC4899',
+                        'accent-teal': '#20C997',
+                        'secondary-gray': '#4B5563',
+                        'bg-light': '#F9FAFB',
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        .trusted-gradient {
+            background-image: linear-gradient(to right, #DC2626, #EC4899, #20C997);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+    </style>
+</head>
+<body class="bg-bg-light font-sans text-gray-800">
+    <!-- Navbar -->
+    <nav class="sticky top-0 z-50 bg-white shadow-md">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <div class="flex items-center">
+                    <svg class="h-6 w-6 text-primary" fill="currentColor" viewBox="0 0 24 24">
+                        <path d="M12 2C6.477 2 2 6.477 2 12s4.477 10 10 10 10-4.477 10-10S17.523 2 12 2zm0 18c-4.411 0-8-3.589-8-8s3.589-8 8-8 8 3.589 8 8-3.589 8-8 8zm-1-13h2v6h-2zM11 15h2v2h-2z"/>
+                    </svg>
+                    <span class="ml-2 text-xl font-bold text-gray-900">HelpConnect</span>
+                </div>
+                <div class="flex space-x-4">
+                    <a href="/login" class="text-secondary-gray hover:text-primary transition-colors py-2 px-3 rounded-md text-sm font-medium">Login</a>
+                    <a href="/register" class="bg-primary text-white hover:bg-red-700 transition-colors py-2 px-4 rounded-full text-sm font-medium">Register</a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <div class="text-center py-20 bg-white rounded-xl shadow-lg mt-8 mx-4">
+        <p class="text-sm font-semibold tracking-widest text-accent-pink mb-4 flex items-center justify-center">
+            <svg class="h-4 w-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
+            </svg>
+            Empowering Women, Building Connections
+        </p>
+        <h1 class="text-5xl md:text-6xl font-extrabold text-gray-900 leading-tight mb-6">
+            Connect with <span class="trusted-gradient">Trusted Help</span> for Your Home
+        </h1>
+        <p class="text-lg text-secondary-gray max-w-3xl mx-auto mb-10">
+            A platform connecting working women with reliable house-help, while creating dignified livelihood opportunities for women seeking financial independence.
+        </p>
+        <div class="flex justify-center space-x-6">
+            <a href="/search" class="bg-primary text-white hover:bg-red-700 transition-all py-3 px-8 rounded-full text-lg font-semibold shadow-lg">
+                Find Helpers &rarr;
+            </a>
+            <a href="/register" class="border border-gray-300 bg-white text-gray-700 hover:bg-gray-100 transition-all py-3 px-8 rounded-full text-lg font-semibold shadow-lg">
+                Become a Helper
+            </a>
+        </div>
+    </div>
+
+    <!-- Why Choose Us Section -->
+    <div class="pt-20 pb-16 max-w-7xl mx-auto px-4">
+        <h2 class="text-3xl font-bold text-center text-gray-900 mb-4">Why Choose HelpConnect</h2>
+        <p class="text-center text-secondary-gray mb-12">A platform built with care, security, and empowerment at its core.</p>
+
+        <div class="grid md:grid-cols-3 gap-8">
+            <div class="bg-white p-6 rounded-xl shadow-lg border-t-4 border-accent-pink">
+                <div class="text-4xl text-accent-pink mb-4">
+                    <svg class="h-8 w-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944c-1.29.079-2.522.368-3.692.857M5.072 5.072a11.955 11.955 0 00-1.077 3.321m-.008 3.529a11.955 11.955 0 001.077 3.321M12 20.056a11.955 11.955 0 01-8.525-3.525m17.05 0a11.955 11.955 0 01-8.525 3.525M17.05 6.95c.57.57 1.05 1.205 1.45 1.905m-3.418-3.921a11.955 11.955 0 00-3.692-.857"/>
+                    </svg>
+                </div>
+                <h3 class="text-xl font-semibold mb-2">Verified Profiles</h3>
+                <p class="text-secondary-gray text-sm">All helpers undergo thorough verification for your peace of mind and safety.</p>
+            </div>
+            <div class="bg-white p-6 rounded-xl shadow-lg border-t-4 border-accent-teal">
+                <div class="text-4xl text-accent-teal mb-4">
+                    <svg class="h-8 w-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 9h.01M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+                    </svg>
+                </div>
+                <h3 class="text-xl font-semibold mb-2">Flexible Scheduling</h3>
+                <p class="text-secondary-gray text-sm">Book helpers based on your availability and requirements with easy time slot selection.</p>
+            </div>
+            <div class="bg-white p-6 rounded-xl shadow-lg border-t-4 border-primary">
+                <div class="text-4xl text-primary mb-4">
+                    <svg class="h-8 w-8" fill="currentColor" viewBox="0 0 20 20">
+                        <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.243.588 1.813l-2.8 2.036a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.036a1 1 0 00-1.175 0l-2.8 2.036c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118l-2.8-2.036c-.785-.57-.381-1.813.588-1.813h3.462a1 1 0 00.95-.69l1.07-3.292z"/>
+                    </svg>
+                </div>
+                <h3 class="text-xl font-semibold mb-2">Ratings & Reviews</h3>
+                <p class="text-secondary-gray text-sm">Make informed decisions with transparent feedback from other clients.</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="bg-white border-t border-gray-100 mt-16 pt-10 pb-8">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-5 gap-8">
+                <div class="col-span-2 lg:col-span-1">
+                    <div class="flex items-center mb-4">
+                        <svg class="h-6 w-6 text-primary" fill="currentColor" viewBox="0 0 24 24">
+                            <path d="M12 2C6.477 2 2 6.477 2 12s4.477 10 10 10 10-4.477 10-10S17.523 2 12 2zm0 18c-4.411 0-8-3.589-8-8s3.589-8 8-8 8 3.589 8 8-3.589 8-8 8zm-1-13h2v6h-2zM11 15h2v2h-2z"/>
+                        </svg>
+                        <span class="ml-2 text-xl font-bold text-gray-900">HelpConnect</span>
+                    </div>
+                    <p class="text-sm text-secondary-gray">Empowering women through dignified work opportunities and reliable connections.</p>
+                </div>
+                <div>
+                    <h4 class="text-sm font-semibold text-gray-900 mb-4">Contact Us</h4>
+                    <ul class="space-y-3 text-sm text-secondary-gray">
+                        <li class="flex items-center">
+                            <svg class="h-5 w-5 mr-3 text-primary" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/>
+                            </svg>
+                            <a href="mailto:support@helpconnect.com" class="hover:text-primary transition-colors">support@helpconnect.com</a>
+                        </li>
+                        <li class="flex items-center">
+                            <svg class="h-5 w-5 mr-3 text-primary" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"/>
+                            </svg>
+                            <span>+91 123 456 7890</span>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+            <div class="mt-8 border-t border-gray-100 pt-6 text-center">
+                <p class="text-sm text-secondary-gray">&copy; 2025 HelpConnect. All rights reserved. Built with care for empowering women.</p>
+            </div>
+        </div>
+    </footer>
+</body>
+</html>

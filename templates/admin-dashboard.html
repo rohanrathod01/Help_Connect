@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard - HelpConnect</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'primary': '#DC2626',
+                        'secondary-gray': '#4B5563',
+                        'bg-light': '#F9FAFB',
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-bg-light font-sans text-gray-800">
+    <!-- Navbar -->
+    <nav class="sticky top-0 z-50 bg-white shadow-md">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <div class="flex items-center">
+                    <a href="/" class="flex items-center">
+                        <svg class="h-6 w-6 text-primary" fill="currentColor" viewBox="0 0 24 24">
+                            <path d="M12 2C6.477 2 2 6.477 2 12s4.477 10 10 10 10-4.477 10-10S17.523 2 12 2zm0 18c-4.411 0-8-3.589-8-8s3.589-8 8-8 8 3.589 8 8-3.589 8-8 8zm-1-13h2v6h-2zM11 15h2v2h-2z"/>
+                        </svg>
+                        <span class="ml-2 text-xl font-bold text-gray-900">HelpConnect Admin</span>
+                    </a>
+                </div>
+                <div class="flex space-x-4">
+                    <span class="text-secondary-gray py-2 px-3 text-sm font-medium">
+                        Welcome, <span id="admin-name">Admin</span>
+                    </span>
+                    <button onclick="handleLogout()" 
+                        class="text-secondary-gray hover:text-primary transition-colors py-2 px-3 rounded-md text-sm font-medium">
+                        Logout
+                    </button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <h1 class="text-3xl font-bold text-gray-900 mb-2">Helper Verification Requests</h1>
+        <p class="text-secondary-gray mb-8">Review and approve new helper registrations.</p>
+        
+        <div class="bg-white p-6 rounded-xl shadow-lg">
+            <h2 class="text-2xl font-bold text-gray-900 mb-4">Pending Helpers (<span id="helper-count">0</span>)</h2>
+            <div id="unverified-helpers-list" class="space-y-4">
+                <div class="text-center py-10 text-primary animate-pulse">Loading requests...</div>
+            </div>
+        </div>
+
+        <div id="no-helpers-message" class="hidden text-center py-12">
+            <h3 class="text-xl font-semibold text-gray-900 mb-2">No Pending Requests</h3>
+            <p class="text-secondary-gray">All helpers have been verified or processed.</p>
+        </div>
+    </main>
+
+    <script>
+        const API_BASE_URL = 'http://127.0.0.1:5000/api';
+        let currentUser = null;
+
+        // Initialize page
+        document.addEventListener('DOMContentLoaded', function() {
+            // FIX: Disable back button functionality after login/redirect
+            window.history.forward();
+            
+            const userData = localStorage.getItem('currentUser');
+            if (userData) {
+                currentUser = JSON.parse(userData);
+                if (currentUser.role !== 'admin') {
+                    window.location.href = '/login';
+                    return;
+                }
+                document.getElementById('admin-name').textContent = currentUser.full_name;
+                loadUnverifiedHelpers();
+                
+                // Refresh every 30 seconds
+                setInterval(loadUnverifiedHelpers, 30000);
+            } else {
+                window.location.href = '/login';
+            }
+        });
+
+        function handleLogout() {
+            localStorage.removeItem('currentUser');
+            // FIX: Redirect and immediately replace the history state
+            window.location.replace('/');
+        }
+
+        async function loadUnverifiedHelpers() {
+            const listContainer = document.getElementById('unverified-helpers-list');
+            const countElement = document.getElementById('helper-count');
+            const noMessage = document.getElementById('no-helpers-message');
+
+            listContainer.innerHTML = '<div class="text-center py-4 text-primary animate-pulse">Loading requests...</div>';
+
+            try {
+                const response = await fetch(`${API_BASE_URL}/admin/unverified_helpers`);
+                const helpers = await response.json();
+                
+                listContainer.innerHTML = '';
+                countElement.textContent = helpers.length;
+
+                if (helpers.length === 0) {
+                    noMessage.classList.remove('hidden');
+                    return;
+                }
+
+                noMessage.classList.add('hidden');
+
+                helpers.forEach(helper => {
+                    const skillsHtml = helper.skills ? helper.skills.split(',').map(skill => 
+                        `<span class="text-xs bg-bg-light text-primary px-3 py-1 rounded-full">${skill.trim()}</span>`
+                    ).join('') : 'N/A';
+                    
+                    const helperCard = `
+                        <div class="flex flex-col p-4 border border-gray-200 rounded-lg shadow-sm">
+                            <div class="flex justify-between items-start mb-3">
+                                <div>
+                                    <h3 class="text-lg font-bold text-gray-900">${helper.full_name} <span class="text-sm font-normal text-secondary-gray">(${helper.city})</span></h3>
+                                    <p class="text-sm text-secondary-gray">${helper.email}</p>
+                                    <p class="text-xs text-secondary-gray mt-1">Registered: ${new Date(helper.created_at).toLocaleDateString()}</p>
+                                </div>
+                                <a href="${helper.document_url || '#'}" target="_blank" 
+                                    class="text-sm font-semibold text-accent-pink hover:underline flex items-center">
+                                    <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m-6-6L10 14"/></svg>
+                                    View Document
+                                </a>
+                            </div>
+
+                            <div class="mb-3">
+                                <span class="font-medium text-gray-700">Skills:</span> ${skillsHtml}
+                            </div>
+                            
+                            <div class="mb-4 text-sm text-secondary-gray border-t pt-3">
+                                <span class="font-medium text-gray-700 block mb-1">Description:</span>
+                                ${helper.description || 'No detailed description provided.'}
+                            </div>
+
+                            <div class="flex space-x-3 pt-3 border-t">
+                                <button onclick="handleVerification('${helper.id}', '${helper.full_name}', 'accept')" 
+                                    class="bg-green-600 text-white hover:bg-green-700 py-2 px-4 rounded-lg font-semibold text-sm transition-colors flex-1">
+                                    Approve & Verify
+                                </button>
+                                <button onclick="handleVerification('${helper.id}', '${helper.full_name}', 'reject')" 
+                                    class="bg-red-600 text-white hover:bg-red-700 py-2 px-4 rounded-lg font-semibold text-sm transition-colors flex-1">
+                                    Reject
+                                </button>
+                            </div>
+                        </div>
+                    `;
+                    listContainer.insertAdjacentHTML('beforeend', helperCard);
+                });
+
+            } catch (error) {
+                listContainer.innerHTML = `
+                    <div class="text-center py-10 text-red-500">
+                        Failed to load helper requests. Please check if the server is running.
+                    </div>
+                `;
+            }
+        }
+
+        async function handleVerification(helperId, helperName, action) {
+            // NOTE: Use window.confirm() instead of the blocked confirm()
+            const confirmationText = action === 'accept' 
+                ? `Are you sure you want to APPROVE and VERIFY ${helperName}? They will be able to log in.`
+                : `Are you sure you want to REJECT ${helperName}? They will be blocked from logging in.`;
+
+            if (!window.confirm(confirmationText)) {
+                return;
+            }
+
+            try {
+                const response = await fetch(`${API_BASE_URL}/admin/verify_helper/${helperId}`, {
+                    method: 'PUT',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ status: action })
+                });
+
+                if (response.ok) {
+                    // NOTE: Use window.alert() instead of the blocked alert()
+                    window.alert(`${helperName} ${action}ed successfully!`);
+                    loadUnverifiedHelpers(); 
+                } else {
+                    const result = await response.json();
+                    window.alert(`Action failed: ${result.error || 'Server error'}`);
+                }
+            } catch (error) {
+                window.alert('Network error. Failed to connect to server.');
+            }
+        }
+    </script>
+</body>
+</html>
